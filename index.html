@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>DLF Gym Fees</title>
+<meta name="claude:search" content="Fee manager app for a gym owner. Add members, record monthly fee payments, see who is overdue or due soon, send WhatsApp reminders, and back up data. Works without internet; data stays in the phone browser. Similar to a membership register or khata book for gyms.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#ECEEE9;--card:#FAFAF7;--ink:#1D2327;--mut:#5B666B;--line:#D3D8D2;--acc:#24506F;--onacc:#fff;--ok:#2B7A4B;--warn:#8F5F0B;--bad:#A8352A;--okbg:#DCEEDF;--warnbg:#F6E7C4;--badbg:#F4D8D2;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181A;--card:#1D2326;--ink:#E8ECE9;--mut:#9AA6A9;--line:#2E373A;--acc:#7FB2D6;--onacc:#10181D;--ok:#6CC38F;--warn:#E0B04F;--bad:#EE8F7E;--okbg:#1F3A2A;--warnbg:#3F3217;--badbg:#442220;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14181A;--card:#1D2326;--ink:#E8ECE9;--mut:#9AA6A9;--line:#2E373A;--acc:#7FB2D6;--onacc:#10181D;--ok:#6CC38F;--warn:#E0B04F;--bad:#EE8F7E;--okbg:#1F3A2A;--warnbg:#3F3217;--badbg:#442220;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px 16px 96px}
+h1{font-size:22px;margin:4px 0 2px;letter-spacing:-.01em}
+.sub{color:var(--mut);font-size:14px;margin:0 0 14px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.stat b{display:block;font-size:22px;line-height:1.2}
+.stat span{font-size:13px;color:var(--mut)}
+.stat.bad b{color:var(--bad)}.stat.ok b{color:var(--ok)}
+input,select,button,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.chips{display:flex;gap:6px;overflow-x:auto;margin:10px 0}
+.chip{white-space:nowrap;padding:7px 12px;border:1px solid var(--line);border-radius:99px;background:var(--card);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:8px;cursor:pointer}
+.row small{color:var(--mut);display:block}
+.tag{font-size:13px;padding:3px 9px;border-radius:99px;white-space:nowrap;font-weight:600}
+.tag.ok{background:var(--okbg);color:var(--ok)}.tag.soon{background:var(--warnbg);color:var(--warn)}.tag.late{background:var(--badbg);color:var(--bad)}
+.empty{color:var(--mut);text-align:center;padding:28px 8px}
+.btn{padding:11px 16px;border:0;border-radius:8px;background:var(--acc);color:var(--onacc);font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:var(--bad);color:#fff}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));padding:14px 20px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.foot{text-align:center;margin-top:18px}
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:5}
+#sheet.on{display:flex}
+.panel{background:var(--bg);width:100%;max-width:640px;max-height:92%;overflow:auto;border-radius:14px 14px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.hist{margin:8px 0 0;padding:0;list-style:none;font-size:14px}
+.hist li{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}
+.chk{display:flex;gap:8px;align-items:center;margin-top:12px;color:var(--ink);font-size:15px}
+.chk input{width:auto}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:8px;display:none;z-index:9}
+a.wa{text-decoration:none;display:inline-block}
+</style>
+<script src="qrcode.min.js"></script>
+</head>
+<body>
+<main>
+  <h1>DLF Gym Fees</h1>
+  <p class="sub">Members ki fees ka hisaab, ek jagah</p>
+  <div class="stats" id="stats"></div>
+  <input id="q" type="search" placeholder="Naam ya phone se khojein" aria-label="Khojein">
+  <div class="chips" id="chips"></div>
+  <div id="list"></div>
+  <div class="foot acts" style="justify-content:center"><button class="btn ghost" id="rp">Report</button><button class="btn ghost" id="qr">Join QR</button><button class="btn ghost" id="se">Settings</button><button class="btn ghost" id="bk">Backup / Restore</button></div>
+</main>
+<button class="btn fab" id="add">+ Naya member</button>
+<div id="sheet" role="dialog" aria-modal="true"><div class="panel" id="panel"></div></div>
+<div id="toast" role="status"></div>
+<script>
+var KEY='dlf-gym-v1',data={members:[]},filter='all',q='';
+try{var r=localStorage.getItem(KEY);if(r)data=JSON.parse(r);if(!data.members)data={members:[]}}catch(e){}
+var DEF={upi:'',link:'',who:'Satyam',pin:'',wa:''};data.set=Object.assign({},DEF,data.set||{});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data));return true}catch(e){toast('Save nahi ho paya');return false}}
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function parse(s){var p=s.split('-').map(Number);return new Date(p[0],p[1]-1,p[2])}
+function today(){var n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())}
+function addM(s,n){var d=parse(s),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);var last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return iso(d)}
+function diff(s){return Math.round((parse(s)-today())/864e5)}
+function fd(s){return parse(s).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}
+function rs(n){return '\u20B9'+Number(n||0).toLocaleString('en-IN')}
+function st(m){var d=diff(m.upto);return d<0?'late':d<=5?'soon':'ok'}
+function label(m){var d=diff(m.upto),s=st(m);if(s=='late')return Math.abs(d)+' din late';if(s=='soon')return d===0?'Aaj due':d+' din baaki';return 'Chalu'}
+function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display='none'},2200)}
+function uid(){return 'm'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
+
+function render(){
+  var ms=data.members,late=ms.filter(function(m){return st(m)=='late'}),soon=ms.filter(function(m){return st(m)=='soon'});
+  var ym=iso(today()).slice(0,7),got=0;
+  ms.forEach(function(m){(m.pay||[]).forEach(function(p){if(p.date.slice(0,7)==ym)got+=+p.amt})});
+  var pend=late.reduce(function(a,m){return a+(+m.fee)},0);
+  $('stats').innerHTML='<div class="stat"><b>'+ms.length+'</b><span>Kul members</span></div>'+
+   '<div class="stat ok"><b>'+rs(got)+'</b><span>Is mahine jama</span></div>'+
+   '<div class="stat bad"><b>'+late.length+'</b><span>Late members ('+rs(pend)+' baaki)</span></div>'+
+   '<div class="stat"><b>'+soon.length+'</b><span>5 din mein due</span></div>';
+  var opts=[['all','Sab'],['late','Late'],['soon','Jald due'],['ok','Chalu']];
+  $('chips').innerHTML=opts.map(function(o){return '<button class="chip" aria-pressed="'+(filter==o[0])+'" data-f="'+o[0]+'">'+o[1]+'</button>'}).join('');
+  var qq=q.trim().toLowerCase();
+  var list=ms.filter(function(m){return(filter=='all'||st(m)==filter)&&(!qq||m.name.toLowerCase().indexOf(qq)>-1||(m.phone||'').indexOf(qq)>-1)});
+  var ord={late:0,soon:1,ok:2};
+  list.sort(function(a,b){return ord[st(a)]-ord[st(b)]||a.upto.localeCompare(b.upto)});
+  $('list').innerHTML=list.length?list.map(function(m){var s=st(m);return '<button class="row" data-id="'+m.id+'"><span><b>'+esc(m.name)+'</b><small>'+rs(m.fee)+'/mahina &middot; '+fd(m.upto)+' tak</small></span><span class="tag '+s+'">'+label(m)+'</span></button>'}).join(''):
+   '<div class="empty">'+(ms.length?'Is filter mein koi member nahi.':'Abhi koi member nahi. &ldquo;Naya member&rdquo; dabakar pehla member jodein.')+'</div>';
+}
+function open(html){$('panel').innerHTML=html;$('sheet').classList.add('on')}
+function close(){$('sheet').classList.remove('on')}
+
+function addForm(){
+  open('<h1>Naya member</h1><label for="n">Naam</label><input id="n" autocomplete="off"><label for="p">Phone</label><input id="p" type="tel" inputmode="numeric" maxlength="10"><div class="two"><div><label for="f">Mahine ki fees (\u20B9)</label><input id="f" type="number" inputmode="numeric"></div><div><label for="j">Join date</label><input id="j" type="date" value="'+iso(today())+'"></div></div><label class="chk"><input type="checkbox" id="c" checked> Pehle mahine ki fees mil gayi</label><div class="acts"><button class="btn" id="sv">Member jodein</button><button class="btn ghost" id="cx">Band karein</button></div>');
+  $('cx').onclick=close;
+  $('sv').onclick=function(){
+    var name=$('n').value.trim(),fee=+$('f').value,j=$('j').value;
+    if(!name)return toast('Naam likhein');
+    if(!(fee>0))return toast('Fees likhein');
+    if(!j)return toast('Join date chunein');
+    var m={id:uid(),name:name,phone:$('p').value.replace(/\D/g,''),fee:fee,joined:j,upto:j,pay:[]};
+    if($('c').checked){m.upto=addM(j,1);m.pay.push({date:j,amt:fee,mo:1})}
+    data.members.push(m);if(save()){render();memberSheet(m.id);toast('Member jud gaya. Welcome message bhej sakte ho')}
+  };
+}
+function memberSheet(id){
+  var m=data.members.find(function(x){return x.id==id});if(!m)return;
+  var s=st(m),wel='https://wa.me/91'+m.phone+'?text='+encodeURIComponent('Namaste '+m.name+', DLF Gym mein aapka swagat hai! Aapki fees '+rs(m.fee)+'/mahina hai.'+payInfo()+' Shukriya.'),wa=m.phone?'https://wa.me/91'+m.phone+'?text='+encodeURIComponent('Namaste '+m.name+', DLF Gym mein aapki fees '+rs(m.fee)+' due hai ('+fd(m.upto)+').'+payInfo()+' Dhanyavad.'):'';
+  var h=(m.pay||[]).slice().reverse().map(function(p){return '<li><span>'+fd(p.date)+' &middot; '+p.mo+' mahina &middot; '+(p.mode=='online'?'Online':'Cash '+esc(p.by||''))+'</span><b>'+rs(p.amt)+'</b></li>'}).join('')||'<li><span>Abhi koi payment nahi</span></li>';
+  open('<h1>'+esc(m.name)+'</h1><p class="sub">'+(m.phone?esc(m.phone)+' &middot; ':'')+'Join: '+fd(m.joined)+'</p><p><span class="tag '+s+'">'+label(m)+'</span> &nbsp; Fees '+fd(m.upto)+' tak jama hai</p>'+
+   '<label for="mo">Kitne mahine ki fees?</label><div class="two"><select id="mo"><option>1</option><option>2</option><option>3</option><option>6</option><option>12</option></select><input id="am" type="number" inputmode="numeric" value="'+m.fee+'" aria-label="Raqam"></div>'+
+   '<div class="acts"><button class="btn" id="pay">Cash mila: '+esc(data.set.who)+'</button><button class="btn ghost" id="pay2">Online mila</button>'+(m.phone?rem(m,1)+rem(m,2)+rem(m,3):'')+(m.phone?'<a class="btn ghost wa" target="_blank" rel="noopener" href="'+wel+'">Welcome message</a>':'')+'</div>'+
+   '<label for="ef">Mahine ki fees badlein (\u20B9)</label><div class="two"><input id="ef" type="number" inputmode="numeric" value="'+m.fee+'"><button class="btn ghost" id="sf">Fees save karein</button></div>'+
+   '<h2 style="font-size:16px;margin:18px 0 0">Payment history</h2><ul class="hist">'+h+'</ul>'+
+   '<div class="acts"><button class="btn ghost" id="cx">Band karein</button><button class="btn danger" id="del">Member hatayein</button></div>');
+  $('cx').onclick=close;
+  $('mo').onchange=function(){$('am').value=m.fee*$('mo').value};
+  function doPay(mode){
+    var n=+$('mo').value,a=+$('am').value;if(!(a>0))return toast('Raqam likhein');
+    var base=diff(m.upto)>0?m.upto:iso(today());
+    m.upto=addM(base,n);m.pay.push({date:iso(today()),amt:a,mo:n,mode:mode,by:mode=='cash'?data.set.who:'Online'});
+    if(save()){render();memberSheet(id);toast('Fees jama ho gayi')}
+  };
+  $('pay').onclick=function(){doPay('cash')};$('pay2').onclick=function(){doPay('online')};
+  $('sf').onclick=function(){var f=+$('ef').value;if(!(f>0))return toast('Fees likhein');m.fee=f;if(save()){render();memberSheet(id);toast('Fees badal gayi')}};
+  var armed=false;
+  $('del').onclick=function(){if(!armed){armed=true;this.textContent='Pakka hatayein?';return}
+    data.members=data.members.filter(function(x){return x.id!=id});if(save()){close();render();toast('Member hata diya')}};
+}
+function backupSheet(){
+  open('<h1>Backup / Restore</h1><p class="sub">Data sirf is phone ke browser mein save hota hai. Baar-baar backup copy karke WhatsApp ya Notes mein rakhein.</p><textarea id="bt" rows="8" aria-label="Backup text"></textarea><div class="acts"><button class="btn" id="cp">Backup copy karein</button><button class="btn ghost" id="rs">Restore karein</button><button class="btn ghost" id="cx">Band karein</button></div>');
+  $('bt').value=JSON.stringify(data);
+  $('cx').onclick=close;
+  $('cp').onclick=function(){var t=$('bt');t.value=JSON.stringify(data);t.select();try{navigator.clipboard.writeText(t.value).then(function(){toast('Copy ho gaya')},function(){toast('Text chunkar copy karein')})}catch(e){toast('Text chunkar copy karein')}};
+  var armed=false;
+  $('rs').onclick=function(){
+    var d;try{d=JSON.parse($('bt').value);if(!d||!Array.isArray(d.members))throw 0}catch(e){return toast('Backup text sahi nahi hai')}
+    if(!armed){armed=true;this.textContent='Purana data badlega, pakka?';return}
+    data=d;data.set=Object.assign({},DEF,data.set||{});if(save()){close();render();toast('Restore ho gaya')}
+  };
+}
+function payInfo(){var s=data.set;return s.link?' Fees yahan bharein: '+s.link:s.upi?' UPI se bhejein: '+s.upi:''}
+function sha(s){return crypto.subtle.digest('SHA-256',new TextEncoder().encode('dlf'+s)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')})}
+function reportData(){var t=iso(today()),ym=t.slice(0,7),r={day:0,mon:0,cash:0,onl:0,by:{}};
+ data.members.forEach(function(m){(m.pay||[]).forEach(function(p){var a=+p.amt;if(p.date==t)r.day+=a;if(p.date.slice(0,7)==ym){r.mon+=a;if(p.mode=='online')r.onl+=a;else{r.cash+=a;var b=p.by||'Cash';r.by[b]=(r.by[b]||0)+a}}})});
+ r.late=data.members.filter(function(m){return st(m)=='late'});r.pend=r.late.reduce(function(a,m){return a+(+m.fee)},0);return r}
+function reportText(){var r=reportData();return 'DLF Gym report, '+fd(iso(today()))+'\nAaj jama: '+rs(r.day)+'\nIs mahine jama: '+rs(r.mon)+'\nOnline: '+rs(r.onl)+'\nCash: '+rs(r.cash)+Object.keys(r.by).map(function(k){return '\n  '+k+' ne liya: '+rs(r.by[k])}).join('')+'\nKul members: '+data.members.length+'\nLate: '+r.late.length+' ('+rs(r.pend)+' baaki)'+r.late.map(function(m){return '\n  '+m.name+' - '+label(m)}).join('')}
+function reportSheet(){var t=reportText();open('<h1>Report (live hisab)</h1><pre style="white-space:pre-wrap;font:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px">'+esc(t)+'</pre><div class="acts"><button class="btn" id="cp">Report copy karein</button><a class="btn ghost wa" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(t)+'">WhatsApp par bhejein</a><button class="btn ghost" id="cx">Band karein</button></div>');$('cx').onclick=close;$('cp').onclick=function(){try{navigator.clipboard.writeText(t).then(function(){toast('Copy ho gaya')},function(){toast('Copy nahi hua')})}catch(e){toast('Copy nahi hua')}}}
+function qrSheet(){var n=data.set.wa;if(!n)return toast('Pehle Settings mein gym ka WhatsApp number daalein');
+ open('<h1>Join QR</h1><p class="sub">Ye QR gym mein lagayein. Naya member scan karke WhatsApp par apni jaankari bhejega, phir aap use yahan jod lena.</p><div id="qc" style="background:#fff;padding:12px;width:fit-content;margin:auto;border-radius:8px;color:#000"></div><div class="acts"><button class="btn ghost" id="cx">Band karein</button></div>');$('cx').onclick=close;
+ var u='https://wa.me/91'+n+'?text='+encodeURIComponent('Namaste DLF Gym, main join karna chahta/chahti hoon.\nNaam:\nPhone:\nPlan (monthly/quarterly):');
+ if(window.QRCode)new QRCode($('qc'),{text:u,width:200,height:200});else $('qc').textContent='QR ke liye internet chahiye'}
+function settingsSheet(){var s=data.set;open('<h1>Settings</h1><label for="w">Cash lene wale ka naam</label><input id="w" value="'+esc(s.who)+'"><label for="wn">Gym ka WhatsApp number (10 ank)</label><input id="wn" type="tel" inputmode="numeric" maxlength="10" value="'+esc(s.wa)+'"><label for="u">UPI ID</label><input id="u" value="'+esc(s.upi)+'" placeholder="naam@upi"><label for="l">Payment link (Razorpay ya PhonePe, optional)</label><input id="l" type="url" value="'+esc(s.link)+'" placeholder="https://"><label for="pn">Naya PIN (4 se 6 ank, khali to purana rahega)</label><input id="pn" type="password" inputmode="numeric" maxlength="6"><div class="acts"><button class="btn" id="ss">Save karein</button><button class="btn ghost" id="lk">Abhi lock karein</button><button class="btn ghost" id="np">PIN hatayein</button><button class="btn ghost" id="cx">Band karein</button></div>');
+ $('cx').onclick=close;$('lk').onclick=function(){if(!s.pin)return toast('Pehle PIN set karein');close();lockScreen()};
+ $('np').onclick=function(){s.pin='';if(save())toast('PIN hat gaya')};
+ $('ss').onclick=function(){var pn=$('pn').value,l=$('l').value.trim(),wn=$('wn').value.replace(/\D/g,'');
+  if(pn&&!/^\d{4,6}$/.test(pn))return toast('PIN 4 se 6 ank ka ho');
+  if(l&&l.indexOf('https://')!=0)return toast('Link https:// se shuru ho');
+  function fin(){s.who=$('w').value.trim()||'Owner';s.upi=$('u').value.trim();s.link=l;s.wa=wn;if(save()){close();toast('Save ho gaya')}}
+  if(pn)sha(pn).then(function(h){s.pin=h;fin()},function(){toast('PIN yahan set nahi ho sakta')});else fin()}}
+function lockScreen(){if(!data.set.pin)return;var d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px';d.innerHTML='<h1>DLF Gym Fees</h1><p class="sub">PIN daalein</p><input type="password" inputmode="numeric" maxlength="6" style="max-width:200px;text-align:center;font-size:22px" aria-label="PIN"><button class="btn">Kholein</button>';document.body.appendChild(d);var i=d.querySelector('input');function go(){sha(i.value).then(function(h){if(h==data.set.pin)d.remove();else{i.value='';toast('PIN galat hai')}})}d.querySelector('button').onclick=go;i.onkeydown=function(e){if(e.key=='Enter')go()};i.focus()}
+function rem(m,k){var d=diff(m.upto),a=rs(m.fee),cur=d>0?1:d==0?2:3,nm=['','Reminder 1 (pehle)','Reminder 2 (aaj)','Reminder 3 (late)'],t=['','Namaste '+m.name+', DLF Gym ki fees '+a+' '+fd(m.upto)+' ko due hogi. Yaad dilane ke liye message.','Namaste '+m.name+', aaj DLF Gym ki fees '+a+' due hai.','Namaste '+m.name+', DLF Gym ki fees '+a+' '+Math.abs(d)+' din se baaki hai. Kripya jaldi jama kar dein.'];
+return '<a class="btn'+(k==cur?'':' ghost')+' wa" target="_blank" rel="noopener" href="https://wa.me/91'+m.phone+'?text='+encodeURIComponent(t[k]+payInfo()+' Dhanyavad.')+'">'+nm[k]+'</a>'}
+$('rp').onclick=reportSheet;$('qr').onclick=qrSheet;$('se').onclick=settingsSheet;
+$('add').onclick=addForm;
+$('bk').onclick=backupSheet;
+$('q').oninput=function(){q=this.value;render()};
+$('chips').onclick=function(e){var b=e.target.closest('[data-f]');if(b){filter=b.dataset.f;render()}};
+$('list').onclick=function(e){var b=e.target.closest('[data-id]');if(b)memberSheet(b.dataset.id)};
+$('sheet').onclick=function(e){if(e.target===this)close()};
+document.addEventListener('keydown',function(e){if(e.key=='Escape')close()});
+render();lockScreen();
+</script>
+</body>
+</html>
